@@ -14,6 +14,7 @@
 <meta property="og:image" content="images/brand/hero-cranberry-orange.jpg">
 <link rel="icon" href="images/brand/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/motion.css">
 </head>
 <body data-root="" class="">
 <a class="skip" href="#main">Skip to main content</a>
@@ -23,8 +24,9 @@
   <div class="wrap header-row">
     <a class="brand" href="index.html" aria-label="Babe’s Wild Bees Soap Co. home"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l18 10.5v21L24 45 6 34.5v-21z" fill="#f0c560" stroke="#996600" stroke-width="2"/><ellipse cx="24" cy="27.5" rx="8" ry="10" fill="#2f2212"/><path d="M16.7 24.5h14.6M16.3 29.5h15.4" stroke="#f0c560" stroke-width="2.6"/><ellipse cx="16" cy="18" rx="6.2" ry="3.6" transform="rotate(-28 16 18)" fill="#fffdf8" stroke="#996600" stroke-width="1.2"/><ellipse cx="32" cy="18" rx="6.2" ry="3.6" transform="rotate(28 32 18)" fill="#fffdf8" stroke="#996600" stroke-width="1.2"/></svg><span class="brand-name">Babe’s Wild Bees<span class="brand-sub">Soap Co.</span></span></a>
     <nav class="nav" id="site-nav" aria-label="Main"><a href="shop.html" aria-current="page">Shop</a><a href="about.html">Our Story</a><a href="help.html">Shipping &amp; FAQ</a><a href="contact.html#wholesale">Wholesale &amp; Favors</a><a href="contact.html">Contact</a></nav>
+    <form class="hsearch" data-hsearch action="shop.html" method="get" role="search"><div class="hsearch-pill"><button class="hsearch-btn" type="submit" aria-label="Search the shop" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button><input type="search" name="q" placeholder="Search soaps, scents…" aria-label="Search products" autocomplete="off" enterkeyhint="search"></div></form>
     <a class="cart-link" href="cart.html" data-cart-label aria-label="Cart, 0 items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2.5l2.2 11h10.6L20.5 7H7"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg><span class="cart-word">Cart</span><span class="cart-count" data-cart-count aria-hidden="true">0</span></a>
-    <button class="menu-btn" type="button" data-menu-btn aria-controls="site-nav" aria-expanded="false" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="menu-btn" type="button" data-menu-btn aria-controls="site-nav" aria-expanded="false" aria-label="Menu"><svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
 </header>
 <main id="main">
@@ -42,7 +44,7 @@
       <div><label class="visually-hidden" for="shop-collection">Collection</label><select id="shop-collection" data-collection-filter><option value="">All collections</option><option value="Love and Passion">Love and Passion (9)</option><option value="Winter Wonderland">Winter Wonderland (9)</option><option value="Sugar Rush">Sugar Rush (8)</option><option value="Babes Bee Simple">Babes Bee Simple (5)</option><option value="Fall in the Air">Fall in the Air (5)</option><option value="The Naturals">The Naturals (4)</option><option value="Spill the Tea">Spill the Tea (3)</option><option value="Love Your Face">Love Your Face (2)</option><option value="Tropical Getaway">Tropical Getaway (2)</option><option value="Bee Loved">Bee Loved (1)</option><option value="Cake Tin">Cake Tin (1)</option><option value="Nostalgic">Nostalgic (1)</option><option value="Valentine">Valentine (1)</option></select></div>
       <div><label class="visually-hidden" for="shop-sort">Sort by</label><select id="shop-sort" data-sort>
         <option value="featured">Sort: Featured</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="name">Name: A to Z</option></select></div>
-      <label class="check"><input type="checkbox" data-in-stock> In stock only</label>
+      <label class="check"><input type="checkbox" data-in-stock><span class="switch" aria-hidden="true"><span class="knob"></span></span> In stock only</label>
     </div>
   </div>
 </div>
@@ -93,6 +95,7 @@
   </div>
 </footer>
 <div class="toast" data-toast role="status" aria-live="polite"><span data-toast-text></span><a href="cart.html">View cart</a></div>
+<script src="js/motion.js"></script>
 <script src="js/site.js"></script>
 </body>
 </html>

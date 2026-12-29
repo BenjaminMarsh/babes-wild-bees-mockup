@@ -1,0 +1,95 @@
+/* Babe's Wild Bees concept mockup: motion and the header search.
+   Goes with js/motion.js. Remove both (MOTION = False in tools/build.py) for the still version. */
+
+/* A press is answered by the motion below, so no grey or blue tap flash. */
+button, .btn, .cart-link, .check { -webkit-tap-highlight-color: transparent; }
+.toast { width: max-content; } /* was squeezed to half the phone's width */
+
+/* ---------- Odometer ---------- */
+[data-num] { font-variant-numeric: tabular-nums; }
+.roll { display: inline-block; white-space: pre; }
+.roll-cell { position: relative; display: inline-block; }
+.roll-now { display: inline-block; animation: roll-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15) var(--d, 0ms) backwards; }
+.roll-cell::before { content: attr(data-was); position: absolute; inset: 0; opacity: 0; animation: roll-out 0.3s ease-in var(--d, 0ms) backwards; }
+.is-up { --in: 0.95em; --out: -0.95em; }
+.is-down { --in: -0.95em; --out: 0.95em; }
+@keyframes roll-in { from { transform: translateY(var(--in)); opacity: 0; filter: blur(3px); } to { transform: none; opacity: 1; filter: blur(0); } }
+@keyframes roll-out { from { transform: none; opacity: 1; filter: blur(0); } to { transform: translateY(var(--out)); opacity: 0; filter: blur(3px); } }
+
+/* ---------- Photo flying to the cart ---------- */
+.fly { position: fixed; left: 0; top: 0; z-index: 70; object-fit: cover; border-radius: 18px; border: 3px solid var(--paper); box-shadow: 0 10px 26px rgba(60, 40, 10, 0.28); pointer-events: none; will-change: transform; max-width: none; }
+.fly-plain { background: var(--honey-light); border-radius: 50%; }
+
+/* ---------- Text morph ---------- */
+[data-add] { position: relative; }
+.morph { display: inline-block; white-space: pre; }
+.morph span { display: inline-block; white-space: pre; }
+.morph-ghost { position: absolute; white-space: pre; pointer-events: none; }
+.morph-ghost::before { content: attr(data-ch); }
+.tick { width: 1.1em; height: 1.1em; flex: none; margin-left: -0.15rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: draw 0.28s ease-out 0.18s backwards; }
+.tick.is-drawn { animation: none; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* ---------- Menu icon swap, and the menu's links one after another ---------- */
+.menu-btn { position: relative; }
+.menu-btn svg { position: absolute; transition: opacity 0.22s, transform 0.28s, filter 0.22s; }
+.menu-btn .icon-close, .menu-btn[aria-expanded="true"] .icon-open { opacity: 0; transform: scale(0.55); filter: blur(5px); }
+.menu-btn[aria-expanded="true"] .icon-close { opacity: 1; transform: none; filter: blur(0); }
+@media (max-width: 900px) {
+  .nav.is-open a { animation: menu-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+  .nav.is-open a:nth-child(2) { animation-delay: 45ms; }
+  .nav.is-open a:nth-child(3) { animation-delay: 90ms; }
+  .nav.is-open a:nth-child(4) { animation-delay: 135ms; }
+  .nav.is-open a:nth-child(5) { animation-delay: 180ms; }
+}
+@keyframes menu-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Search icon that opens into a search bar ---------- */
+.hsearch { position: relative; flex: none; width: 44px; height: 44px; z-index: 2; }
+.hsearch-pill { position: absolute; right: 0; top: 0; display: flex; align-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); overflow: hidden; transition: width 0.36s cubic-bezier(0.3, 1.1, 0.4, 1), border-color 0.2s; }
+.hsearch-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.hsearch-btn svg { width: 20px; height: 20px; }
+.hsearch-btn:focus-visible { outline-offset: -4px; border-radius: 50%; }
+.hsearch input[type="search"] { flex: 1; min-width: 0; min-height: 0; height: 40px; padding: 0 0.9rem 0 0; border: 0; border-radius: 0; background: none; visibility: hidden; opacity: 0; transition: opacity 0.2s 0.1s, visibility 0s 0.3s; }
+.hsearch input:focus-visible { outline: 0; }
+.hsearch.is-open .hsearch-pill { width: var(--open, 260px); border-color: var(--honey); }
+.hsearch.is-open:focus-within .hsearch-pill { box-shadow: 0 0 0 2px var(--plum); }
+.hsearch.is-open input { visibility: visible; opacity: 1; transition: opacity 0.2s 0.1s, visibility 0s; }
+@media (max-width: 900px) {
+  /* Three 44px buttons beside the shop's name: the count becomes a badge on the cart. */
+  .header-row { gap: 0.4rem; }
+  .cart-link { width: 44px; padding: 0; justify-content: center; }
+  .cart-count { position: absolute; top: -5px; right: -5px; min-width: 1.3rem; height: 1.3rem; padding: 0 0.25rem; font-size: 0.74rem; box-shadow: 0 0 0 2px var(--cream); }
+}
+@media (max-width: 380px) { .brand-name { font-size: 1rem; } .brand { gap: 0.4rem; } }
+@media (max-width: 345px) { .brand svg { display: none; } }
+
+/* ---------- "In stock only" as a switch with squash and stretch ---------- */
+.filter-row .check { position: relative; }
+.filter-row .check input[type="checkbox"] { position: absolute; left: 0; top: 50%; width: 50px; height: 30px; margin: -15px 0 0; opacity: 0; z-index: 1; cursor: pointer; }
+.switch { position: relative; flex: none; width: 50px; height: 30px; border-radius: 999px; background: #8f744a; transition: background 0.25s; }
+.knob { position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+.check input:focus-visible + .switch { outline: 3px solid var(--plum); outline-offset: 2px; }
+.check input:checked + .switch { background: var(--berry); }
+.check input:checked + .switch .knob { transform: translateX(20px); }
+.check input.is-touched + .switch .knob { animation: knob-off 0.42s ease-out; }
+.check input.is-touched:checked + .switch .knob { animation: knob-on 0.42s ease-out; }
+@keyframes knob-on { 0% { transform: translateX(0); } 35% { transform: translateX(9px) scale(1.42, 0.78); } 68% { transform: translateX(22px) scale(0.82, 1.14); } 100% { transform: translateX(20px); } }
+@keyframes knob-off { 0% { transform: translateX(20px); } 35% { transform: translateX(11px) scale(1.42, 0.78); } 68% { transform: translateX(-2px) scale(0.82, 1.14); } 100% { transform: translateX(0); } }
+
+/* ---------- Loading ring that turns into a check ---------- */
+.btn.is-ringing { position: relative; color: transparent; pointer-events: none; }
+.btn.is-ringing:hover { color: transparent; }
+.ring { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; fill: none; stroke-width: 3; stroke-linecap: round; }
+.ring-track { stroke: rgba(255, 255, 255, 0.32); }
+.ring-arc { stroke: #fff; stroke-dasharray: 0.28 0.72; transform-origin: 50% 50%; animation: spin 0.8s linear infinite; transition: stroke-dasharray 0.28s ease-in; }
+.ring-fill { fill: #fff; transform: scale(0); transform-origin: 50% 50%; transition: transform 0.24s cubic-bezier(0.3, 1.4, 0.5, 1) 0.24s; }
+.ring-check { stroke: var(--berry); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.28s ease-out 0.44s; }
+.ring.is-closed .ring-arc { stroke-dasharray: 1 0; }
+.ring.is-closed .ring-fill { transform: none; }
+.ring.is-closed .ring-check { stroke-dashoffset: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
