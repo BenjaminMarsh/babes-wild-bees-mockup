@@ -51,7 +51,7 @@
   /* ----- arc path: the photo flies to the cart, which squashes as it lands ----- */
   function photoFor(btn) {
     var card = btn.closest('.card');
-    return card ? card.querySelector('.card-media img') : document.querySelector('[data-gallery-main]');
+    return card ? card.querySelector('.card-media img') : document.querySelector('img[data-gallery-main]');
   }
   function squash(el) {
     if (calm() || !el) return;
@@ -164,7 +164,7 @@
     el._morph = setTimeout(settle, 460);
   }
   function added(btn) { // "Add to cart" → "Added ✓" → back
-    if (!btn._label) { btn._label = btn.textContent.trim(); btn.style.minWidth = btn.offsetWidth + 'px'; }
+    if (!btn._label) { btn._label = btn.innerText.trim().replace(/\s+/g, ' '); btn.style.minWidth = btn.offsetWidth + 'px'; }
     clearTimeout(btn._back);
     morph(btn, 'Added', true);
     btn._back = setTimeout(function () { morph(btn, btn._label); }, 1700);
@@ -201,21 +201,8 @@
     if (e.target.matches('.check input')) e.target.classList.add('is-touched');
   });
 
-  /* ----- shake: a field that needs fixing says no, in red and in words too ----- */
-  function refuse(field, text) {
-    var id = field.id + '-msg';
-    var note = document.getElementById(id);
-    if (!note) {
-      note = make('p', 'field-msg');
-      note.id = id;
-      note.setAttribute('role', 'alert');
-      field.insertAdjacentElement('afterend', note);
-      field.setAttribute('aria-describedby', id);
-      field.addEventListener('input', function () { field.removeAttribute('aria-invalid'); note.textContent = ''; });
-    }
-    note.textContent = text;
-    field.setAttribute('aria-invalid', 'true');
-    field.focus();
+  /* ----- shake: a field that needs fixing says no (the words come from site.js) ----- */
+  function shake(field) {
     if (calm()) return;
     field.animate([0, -10, 10, -6, 6, -3, 0].map(function (x) { return { transform: 'translateX(' + x + 'px)' }; }), { duration: 360, easing: 'ease-out' });
   }
@@ -241,45 +228,27 @@
     });
   });
 
-  /* ----- product photos: a strip to swipe. The browser's own scrolling keeps the finger's
-     speed and rubber-bands at the ends; a small photo slides it the right way. ----- */
-  function gallery(first) {
-    var strip = first.parentNode;
-    var thumbs = Array.prototype.slice.call(document.querySelectorAll('[data-thumb]'));
-    if (thumbs.length < 2) return false;
-    var at = 0, aim = null, slides = thumbs.map(function (t, i) {
-      var img = first;
-      if (i) {
-        img = make('img');
-        img.loading = 'lazy'; img.decoding = 'async';
-        img.src = t.getAttribute('data-thumb'); img.alt = t.getAttribute('data-alt');
-        strip.appendChild(img);
-      }
-      img.style.backgroundImage = 'url("' + t.querySelector('img').src + '")'; // the small one shows until the large one is in
-      return img;
-    });
-    strip.classList.add('strip');
-    strip.tabIndex = -1; // keyboards use the small photos
-    function mark(i) {
-      if (i === at || !slides[i]) return;
-      at = i;
-      slides.forEach(function (s, n) { s.toggleAttribute('data-gallery-main', n === i); });
-      thumbs.forEach(function (t, n) { t.setAttribute('aria-current', n === i ? 'true' : 'false'); });
-    }
-    thumbs.forEach(function (t, i) {
-      t.addEventListener('click', function () {
-        mark(i);
-        clearTimeout(aim);
-        aim = setTimeout(function () { aim = null; }, 700);
-        strip.scrollTo({ left: i * strip.clientWidth, behavior: calm() ? 'instant' : 'smooth' });
-      });
-    });
-    strip.addEventListener('pointerdown', function () { clearTimeout(aim); aim = null; });
-    strip.addEventListener('scroll', function () { if (!aim) mark(Math.round(strip.scrollLeft / strip.clientWidth)); }, { passive: true });
-    return true;
-  }
+  /* ----- from a card to its product page: the photo you tapped grows into place, and shrinks back -----
+     The browser does the drawing (view transitions, CSS in motion.css); this only names the photo. */
+  var root = document.documentElement;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('.card a[href*="product/"]');
+    if (!a || calm() || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    var img = a.closest('.card').querySelector('.card-media img');
+    document.querySelectorAll('.card-media img').forEach(function (i) { i.style.viewTransitionName = ''; });
+    if (!img) return;
+    root.classList.add('is-leaving');
+    img.style.viewTransitionName = 'product-photo';
+  });
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    setTimeout(function () { // after the way back has been drawn
+      root.classList.remove('is-leaving');
+      document.querySelectorAll('.card-media img').forEach(function (i) { i.style.viewTransitionName = ''; });
+    }, 700);
+  });
 
   document.addEventListener('touchstart', function () {}, { passive: true }); // iPhones show :active only with a listener
-  document.documentElement.classList.add('has-motion');
-  window.BWBMotion = { roll: roll, fly: fly, added: added, stagger: stagger, ring: ring, refuse: refuse, gallery: gallery };
+  root.classList.add('has-motion');
+  window.BWBMotion = { calm: calm, roll: roll, fly: fly, added: added, stagger: stagger, ring: ring, shake: shake };
 })();

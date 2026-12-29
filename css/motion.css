@@ -1,35 +1,50 @@
-/* Babe's Wild Bees concept mockup: motion and the header search.
-   Goes with js/motion.js. Remove both (MOTION = False in tools/build.py) for the still version. */
+/* Babe's Wild Bees concept mockup: movement only. Goes with js/motion.js.
+   Leave both out (tools/build.py --still) and everything still works, without moving.
+   Each effect answers something the shopper did; nothing moves on its own. */
 
-/* A press is answered by the motion below, so no grey or blue tap flash. */
-button, summary, .btn, .cart-link, .tile, .check { -webkit-tap-highlight-color: transparent; }
-.toast { width: max-content; } /* was squeezed to half the phone's width */
+/* A press is answered by the movement below, so no grey or blue tap flash. */
+button, summary, .btn, .cart-link, .tile, .check, .stand a, .doors a { -webkit-tap-highlight-color: transparent; }
 
 /* ---------- Press: whatever you push gives a little ---------- */
-.btn { transition: background 0.15s, transform 0.15s, border-color 0.15s, scale 0.15s ease-out; }
-.pill, .thumb, .cart-link, .menu-btn, .hsearch-btn, .qty button, .tile { transition: scale 0.15s ease-out; }
-.btn:active:not([disabled]), .pill:active, .cart-link:active, .tile:active { scale: 0.97; }
-.thumb:active, .menu-btn:active, .hsearch-btn:active, .qty button:active { scale: 0.92; } /* 3% of 44px can't be seen */
+.btn { transition: background 0.15s, color 0.15s, border-color 0.15s, scale 0.15s ease-out; }
+.pill, .thumb, .cart-link, .menu-btn, .hsearch-btn, .qty button, .tile, .tool-btn, .doors a, .stand-art img, .gallery-step { transition: scale 0.15s ease-out, background 0.15s; }
+.btn:active:not([disabled]), .pill:active, .cart-link:active, .tile:active, .tool-btn:active, .doors a:active, .stand a:active img { scale: 0.97; }
+.thumb:active, .menu-btn:active, .hsearch-btn:active, .qty button:active, .gallery-step:active { scale: 0.92; } /* 3% of 44px can't be seen */
 
-/* ---------- The checkout notice arrives from 97%, not from nothing ---------- */
-dialog[open] { animation: arrive 0.25s cubic-bezier(0.32, 0.72, 0, 1); }
-dialog[open]::backdrop { animation: dim 0.25s ease-out; }
+/* ---------- Things under the pointer lift, on devices that have one ---------- */
+@media (hover: hover) {
+  .stand-art img { transition: scale 0.15s ease-out, translate 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .stand a:hover img, .tile:hover .tile-art img { translate: 0 -7px; }
+  .tile-art img { transition: translate 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .card-media img { transition: scale 0.4s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .card-media:hover img { scale: 1.035; }
+}
+
+/* ---------- From a product list to the product: the photo grows into place ---------- */
+@view-transition { navigation: auto; }
+[data-gallery-main] { view-transition-name: product-photo; }
+.is-leaving [data-gallery-main] { view-transition-name: none; }
+::view-transition-group(product-photo) { animation-duration: 0.32s; animation-timing-function: cubic-bezier(0.3, 0.9, 0.3, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
+
+/* ---------- Notices: the checkout note arrives from 97%, the filters from below ---------- */
+.notice[open] { animation: arrive 0.25s cubic-bezier(0.32, 0.72, 0, 1); }
+.sheet[open] { animation: rise 0.3s cubic-bezier(0.32, 0.72, 0, 1); }
+.sheet.is-closing { animation: sink 0.2s ease-in forwards; }
+.notice[open]::backdrop, .sheet[open]::backdrop { animation: dim 0.25s ease-out; }
 @keyframes arrive { from { opacity: 0; scale: 0.97; } }
+@keyframes rise { from { translate: 0 100%; } }
+@keyframes sink { to { translate: 0 100%; } }
 @keyframes dim { from { opacity: 0; } }
+.toast { transition: opacity 0.2s, translate 0.3s cubic-bezier(0.3, 1.2, 0.4, 1), visibility 0.3s; translate: 0 -14px; }
+.toast.is-on { translate: 0 0; }
+@media (max-width: 700px) { .toast { translate: 0 24px; } }
+.buybar { transition: transform 0.28s cubic-bezier(0.3, 1.1, 0.4, 1), visibility 0.28s; }
+.faq summary::after, .fgroup summary::after { transition: transform 0.2s ease-out; }
 
-/* ---------- A field that needs fixing (the shake is in motion.js) ---------- */
-input[aria-invalid="true"] { border-color: #b3261e; box-shadow: 0 0 0 1px #b3261e; }
-input[aria-invalid="true"]:focus-visible { outline-color: #b3261e; }
-.field-msg { margin: 0; color: #a3201a; font-size: 0.92rem; font-weight: 600; }
-.field-msg:empty { display: none; }
-.newsletter .field-msg { order: 3; flex-basis: 100%; }
-
-/* ---------- Questions, and photos to swipe ---------- */
-details.faq.is-closing summary::after { content: "+"; }
-.gallery-main.strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
-.gallery-main.strip::-webkit-scrollbar { display: none; }
-.gallery-main.strip:focus { outline: 0; }
-.gallery-main.strip img { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; scroll-snap-stop: always; background-size: cover; background-position: center; }
+/* ---------- The comb: a cell pops as a product lands in it ---------- */
+.cell.is-new img, .cell.is-new::before { animation: cell-in 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) var(--d, 0ms) backwards; }
+@keyframes cell-in { from { scale: 0.2; opacity: 0; } }
 
 /* ---------- Odometer ---------- */
 [data-num] { font-variant-numeric: tabular-nums; }
@@ -47,7 +62,6 @@ details.faq.is-closing summary::after { content: "+"; }
 .fly-plain { background: var(--honey-light); border-radius: 50%; }
 
 /* ---------- Text morph ---------- */
-[data-add] { position: relative; }
 .morph { display: inline-block; white-space: pre; }
 .morph span { display: inline-block; white-space: pre; }
 .morph-ghost { position: absolute; white-space: pre; pointer-events: none; }
@@ -57,47 +71,30 @@ details.faq.is-closing summary::after { content: "+"; }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 /* ---------- Menu icon swap, and the menu's links one after another ---------- */
-.menu-btn { position: relative; }
-.menu-btn svg { position: absolute; transition: opacity 0.22s, transform 0.28s, filter 0.22s; }
-.menu-btn .icon-close, .menu-btn[aria-expanded="true"] .icon-open { opacity: 0; transform: scale(0.55); filter: blur(5px); }
-.menu-btn[aria-expanded="true"] .icon-close { opacity: 1; transform: none; filter: blur(0); }
-@media (max-width: 900px) {
-  .nav.is-open a { animation: menu-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
-  .nav.is-open a:nth-child(2) { animation-delay: 45ms; }
-  .nav.is-open a:nth-child(3) { animation-delay: 90ms; }
-  .nav.is-open a:nth-child(4) { animation-delay: 135ms; }
-  .nav.is-open a:nth-child(5) { animation-delay: 180ms; }
+.menu-btn svg { transition: opacity 0.22s, transform 0.28s, filter 0.22s; }
+.menu-btn .icon-close, .menu-btn[aria-expanded="true"] .icon-open { transform: scale(0.55); filter: blur(5px); }
+.menu-btn[aria-expanded="true"] .icon-close { transform: none; filter: blur(0); }
+@media (max-width: 1099px) {
+  .nav.is-open > * { animation: menu-in 0.28s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+  .nav.is-open > :nth-child(2) { animation-delay: 28ms; }
+  .nav.is-open > :nth-child(3) { animation-delay: 56ms; }
+  .nav.is-open > :nth-child(4) { animation-delay: 84ms; }
+  .nav.is-open > :nth-child(5) { animation-delay: 112ms; }
+  .nav.is-open > :nth-child(6) { animation-delay: 140ms; }
+  .nav.is-open > :nth-child(7) { animation-delay: 168ms; }
+  .nav.is-open > :nth-child(8) { animation-delay: 196ms; }
+  .nav.is-open > :nth-child(9) { animation-delay: 224ms; }
+  .nav.is-open > :nth-child(10) { animation-delay: 252ms; }
 }
 @keyframes menu-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Search icon that opens into a search bar ---------- */
-.hsearch { position: relative; flex: none; width: 44px; height: 44px; z-index: 2; }
-.hsearch-pill { position: absolute; right: 0; top: 0; display: flex; align-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); overflow: hidden; transition: width 0.36s cubic-bezier(0.3, 1.1, 0.4, 1), border-color 0.2s; }
-.hsearch-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-.hsearch-btn svg { width: 20px; height: 20px; }
-.hsearch-btn:focus-visible { outline-offset: -4px; border-radius: 50%; }
-.hsearch input[type="search"] { flex: 1; min-width: 0; min-height: 0; height: 40px; padding: 0 0.9rem 0 0; border: 0; border-radius: 0; background: none; visibility: hidden; opacity: 0; transition: opacity 0.2s 0.1s, visibility 0s 0.3s; }
-.hsearch input:focus-visible { outline: 0; }
-.hsearch.is-open .hsearch-pill { width: var(--open, 260px); border-color: var(--honey); }
-.hsearch.is-open:focus-within .hsearch-pill { box-shadow: 0 0 0 2px var(--plum); }
-.hsearch.is-open input { visibility: visible; opacity: 1; transition: opacity 0.2s 0.1s, visibility 0s; }
-@media (max-width: 900px) {
-  /* Three 44px buttons beside the shop's name: the count becomes a badge on the cart. */
-  .header-row { gap: 0.4rem; }
-  .cart-link { width: 44px; padding: 0; justify-content: center; }
-  .cart-count { position: absolute; top: -5px; right: -5px; min-width: 1.3rem; height: 1.3rem; padding: 0 0.25rem; font-size: 0.74rem; box-shadow: 0 0 0 2px var(--cream); }
-}
-@media (max-width: 380px) { .brand-name { font-size: 1rem; } .brand { gap: 0.4rem; } }
-@media (max-width: 345px) { .brand svg { display: none; } }
+.hsearch-pill { transition: width 0.36s cubic-bezier(0.3, 1.1, 0.4, 1), background 0.2s; }
+.hsearch input[type="search"] { transition: opacity 0.2s 0.1s, visibility 0s 0.3s; }
+.hsearch.is-open input[type="search"] { transition: opacity 0.2s 0.1s, visibility 0s; }
 
-/* ---------- "In stock only" as a switch with squash and stretch ---------- */
-.filter-row .check { position: relative; }
-.filter-row .check input[type="checkbox"] { position: absolute; left: 0; top: 50%; width: 50px; height: 30px; margin: -15px 0 0; opacity: 0; z-index: 1; cursor: pointer; }
-.switch { position: relative; flex: none; width: 50px; height: 30px; border-radius: 999px; background: #8f744a; transition: background 0.25s; }
-.knob { position: absolute; left: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
-.check input:focus-visible + .switch { outline: 3px solid var(--plum); outline-offset: 2px; }
-.check input:checked + .switch { background: var(--berry); }
-.check input:checked + .switch .knob { transform: translateX(20px); }
+/* ---------- "In stock only": a switch with squash and stretch ---------- */
+.switch { transition: background 0.25s; }
 .check input.is-touched + .switch .knob { animation: knob-off 0.42s ease-out; }
 .check input.is-touched:checked + .switch .knob { animation: knob-on 0.42s ease-out; }
 @keyframes knob-on { 0% { transform: translateX(0); } 35% { transform: translateX(9px) scale(1.42, 0.78); } 68% { transform: translateX(22px) scale(0.82, 1.14); } 100% { transform: translateX(20px); } }
@@ -117,6 +114,9 @@ details.faq.is-closing summary::after { content: "+"; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }
+  @view-transition { navigation: none; }
+  *, *::before, *::after, ::backdrop, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; }
   :active { scale: none !important; }
+  .stand a:hover img, .tile:hover .tile-art img { translate: none; }
+  .card-media:hover img { scale: none; }
 }
