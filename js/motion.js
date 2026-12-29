@@ -201,6 +201,85 @@
     if (e.target.matches('.check input')) e.target.classList.add('is-touched');
   });
 
+  /* ----- shake: a field that needs fixing says no, in red and in words too ----- */
+  function refuse(field, text) {
+    var id = field.id + '-msg';
+    var note = document.getElementById(id);
+    if (!note) {
+      note = make('p', 'field-msg');
+      note.id = id;
+      note.setAttribute('role', 'alert');
+      field.insertAdjacentElement('afterend', note);
+      field.setAttribute('aria-describedby', id);
+      field.addEventListener('input', function () { field.removeAttribute('aria-invalid'); note.textContent = ''; });
+    }
+    note.textContent = text;
+    field.setAttribute('aria-invalid', 'true');
+    field.focus();
+    if (calm()) return;
+    field.animate([0, -10, 10, -6, 6, -3, 0].map(function (x) { return { transform: 'translateX(' + x + 'px)' }; }), { duration: 360, easing: 'ease-out' });
+  }
+
+  /* ----- questions open and close smoothly. CSS alone (interpolate-size) would still snap on iPhones ----- */
+  document.querySelectorAll('details.faq').forEach(function (d) {
+    var body = d.querySelector('.answer'), run = null, goal = d.open;
+    d.querySelector('summary').addEventListener('click', function (e) {
+      if (calm()) return;
+      e.preventDefault();
+      goal = run ? !goal : !d.open;
+      var from = d.open ? body.offsetHeight : 0; // mid-way too, so a second tap turns it round
+      if (run) run.cancel();
+      d.open = true;
+      d.classList.toggle('is-closing', !goal);
+      var pad = getComputedStyle(body).paddingBottom, full = body.offsetHeight;
+      body.style.overflow = 'hidden';
+      run = body.animate([
+        { height: from + 'px', paddingBottom: from ? pad : '0px', opacity: from ? 1 : 0 },
+        { height: (goal ? full : 0) + 'px', paddingBottom: goal ? pad : '0px', opacity: goal ? 1 : 0 }
+      ], { duration: 260, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' });
+      run.onfinish = function () { d.open = goal; d.classList.remove('is-closing'); body.style.overflow = ''; run = null; };
+    });
+  });
+
+  /* ----- product photos: a strip to swipe. The browser's own scrolling keeps the finger's
+     speed and rubber-bands at the ends; a small photo slides it the right way. ----- */
+  function gallery(first) {
+    var strip = first.parentNode;
+    var thumbs = Array.prototype.slice.call(document.querySelectorAll('[data-thumb]'));
+    if (thumbs.length < 2) return false;
+    var at = 0, aim = null, slides = thumbs.map(function (t, i) {
+      var img = first;
+      if (i) {
+        img = make('img');
+        img.loading = 'lazy'; img.decoding = 'async';
+        img.src = t.getAttribute('data-thumb'); img.alt = t.getAttribute('data-alt');
+        strip.appendChild(img);
+      }
+      img.style.backgroundImage = 'url("' + t.querySelector('img').src + '")'; // the small one shows until the large one is in
+      return img;
+    });
+    strip.classList.add('strip');
+    strip.tabIndex = -1; // keyboards use the small photos
+    function mark(i) {
+      if (i === at || !slides[i]) return;
+      at = i;
+      slides.forEach(function (s, n) { s.toggleAttribute('data-gallery-main', n === i); });
+      thumbs.forEach(function (t, n) { t.setAttribute('aria-current', n === i ? 'true' : 'false'); });
+    }
+    thumbs.forEach(function (t, i) {
+      t.addEventListener('click', function () {
+        mark(i);
+        clearTimeout(aim);
+        aim = setTimeout(function () { aim = null; }, 700);
+        strip.scrollTo({ left: i * strip.clientWidth, behavior: calm() ? 'instant' : 'smooth' });
+      });
+    });
+    strip.addEventListener('pointerdown', function () { clearTimeout(aim); aim = null; });
+    strip.addEventListener('scroll', function () { if (!aim) mark(Math.round(strip.scrollLeft / strip.clientWidth)); }, { passive: true });
+    return true;
+  }
+
+  document.addEventListener('touchstart', function () {}, { passive: true }); // iPhones show :active only with a listener
   document.documentElement.classList.add('has-motion');
-  window.BWBMotion = { roll: roll, fly: fly, added: added, stagger: stagger, ring: ring };
+  window.BWBMotion = { roll: roll, fly: fly, added: added, stagger: stagger, ring: ring, refuse: refuse, gallery: gallery };
 })();

@@ -122,7 +122,7 @@
 
   /* ----- product gallery ----- */
   var mainImg = document.querySelector('[data-gallery-main]');
-  if (mainImg) {
+  if (mainImg && !(M && M.gallery(mainImg))) {
     document.querySelectorAll('[data-thumb]').forEach(function (t) {
       t.addEventListener('click', function () {
         mainImg.src = t.getAttribute('data-thumb');
@@ -297,7 +297,7 @@
       var email = form.querySelector('input[type="email"]');
       function done() { if (msg) { msg.hidden = false; msg.focus(); } }
       if (!M) { done(); return; }
-      if (email) { email.required = true; if (!email.reportValidity()) return; } // no check mark for an empty form
+      if (email && (!email.value.trim() || !email.checkValidity())) { M.refuse(email, 'Enter an email address, like you@example.com.'); return; }
       M.ring(btn, done);
     });
   });

@@ -2,8 +2,34 @@
    Goes with js/motion.js. Remove both (MOTION = False in tools/build.py) for the still version. */
 
 /* A press is answered by the motion below, so no grey or blue tap flash. */
-button, .btn, .cart-link, .check { -webkit-tap-highlight-color: transparent; }
+button, summary, .btn, .cart-link, .tile, .check { -webkit-tap-highlight-color: transparent; }
 .toast { width: max-content; } /* was squeezed to half the phone's width */
+
+/* ---------- Press: whatever you push gives a little ---------- */
+.btn { transition: background 0.15s, transform 0.15s, border-color 0.15s, scale 0.15s ease-out; }
+.pill, .thumb, .cart-link, .menu-btn, .hsearch-btn, .qty button, .tile { transition: scale 0.15s ease-out; }
+.btn:active:not([disabled]), .pill:active, .cart-link:active, .tile:active { scale: 0.97; }
+.thumb:active, .menu-btn:active, .hsearch-btn:active, .qty button:active { scale: 0.92; } /* 3% of 44px can't be seen */
+
+/* ---------- The checkout notice arrives from 97%, not from nothing ---------- */
+dialog[open] { animation: arrive 0.25s cubic-bezier(0.32, 0.72, 0, 1); }
+dialog[open]::backdrop { animation: dim 0.25s ease-out; }
+@keyframes arrive { from { opacity: 0; scale: 0.97; } }
+@keyframes dim { from { opacity: 0; } }
+
+/* ---------- A field that needs fixing (the shake is in motion.js) ---------- */
+input[aria-invalid="true"] { border-color: #b3261e; box-shadow: 0 0 0 1px #b3261e; }
+input[aria-invalid="true"]:focus-visible { outline-color: #b3261e; }
+.field-msg { margin: 0; color: #a3201a; font-size: 0.92rem; font-weight: 600; }
+.field-msg:empty { display: none; }
+.newsletter .field-msg { order: 3; flex-basis: 100%; }
+
+/* ---------- Questions, and photos to swipe ---------- */
+details.faq.is-closing summary::after { content: "+"; }
+.gallery-main.strip { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.gallery-main.strip::-webkit-scrollbar { display: none; }
+.gallery-main.strip:focus { outline: 0; }
+.gallery-main.strip img { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; scroll-snap-stop: always; background-size: cover; background-position: center; }
 
 /* ---------- Odometer ---------- */
 [data-num] { font-variant-numeric: tabular-nums; }
@@ -91,5 +117,6 @@ button, .btn, .cart-link, .check { -webkit-tap-highlight-color: transparent; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }
+  :active { scale: none !important; }
 }
