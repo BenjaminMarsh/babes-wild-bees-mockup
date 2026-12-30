@@ -3,19 +3,18 @@
    Each effect answers something the shopper did; nothing moves on its own. */
 
 /* A press is answered by the movement below, so no grey or blue tap flash. */
-button, summary, .btn, .cart-link, .tile, .check, .stand a, .doors a { -webkit-tap-highlight-color: transparent; }
+button, summary, .btn, .cart-link, .tile, .check, .wall a, .doors a { -webkit-tap-highlight-color: transparent; }
 
 /* ---------- Press: whatever you push gives a little ---------- */
 .btn { transition: background 0.15s, color 0.15s, border-color 0.15s, scale 0.15s ease-out; }
-.pill, .thumb, .cart-link, .menu-btn, .hsearch-btn, .qty button, .tile, .tool-btn, .doors a, .stand-art img, .gallery-step { transition: scale 0.15s ease-out, background 0.15s; }
-.btn:active:not([disabled]), .pill:active, .cart-link:active, .tile:active, .tool-btn:active, .doors a:active, .stand a:active img { scale: 0.97; }
+.pill, .thumb, .cart-link, .menu-btn, .hsearch-btn, .qty button, .tile, .tool-btn, .doors a, .wall .frame, .gallery-step { transition: scale 0.15s ease-out, background 0.15s; }
+.btn:active:not([disabled]), .pill:active, .cart-link:active, .tile:active, .tool-btn:active, .doors a:active, .wall a:active .frame { scale: 0.97; }
 .thumb:active, .menu-btn:active, .hsearch-btn:active, .qty button:active, .gallery-step:active { scale: 0.92; } /* 3% of 44px can't be seen */
 
 /* ---------- Things under the pointer lift, on devices that have one ---------- */
 @media (hover: hover) {
-  .stand-art img { transition: scale 0.15s ease-out, translate 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
-  .stand a:hover img, .tile:hover .tile-art img { translate: 0 -7px; }
-  .tile-art img { transition: translate 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .wall .frame, .page-hero-art .frame, .tile img { transition: scale 0.15s ease-out, translate 0.25s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .wall a:hover .frame, .page-hero-art a:hover .frame, .tile:hover img { translate: 0 -5px; }
   .card-media img { transition: scale 0.4s cubic-bezier(0.2, 0.8, 0.3, 1); }
   .card-media:hover img { scale: 1.035; }
 }
@@ -117,6 +116,6 @@ button, summary, .btn, .cart-link, .tile, .check, .stand a, .doors a { -webkit-t
   @view-transition { navigation: none; }
   *, *::before, *::after, ::backdrop, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; transition: none !important; }
   :active { scale: none !important; }
-  .stand a:hover img, .tile:hover .tile-art img { translate: none; }
+  .wall a:hover .frame, .page-hero-art a:hover .frame, .tile:hover img { translate: none; }
   .card-media:hover img { scale: none; }
 }
