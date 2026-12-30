@@ -190,9 +190,11 @@
   }
 
   /* ----- header search: the icon opens into a bar with suggestions ----- */
-  var hs = $('[data-hsearch]'), hsBtn = $('button', hs), hsInput = $('input', hs), panel = make('div', 'suggest'), on = -1;
-  panel.id = 'suggest'; panel.hidden = true; panel.setAttribute('role', 'listbox'); panel.setAttribute('aria-label', 'Suggestions');
-  hs.appendChild(panel);
+  var hs = $('[data-hsearch]'), hsBtn = $('button', hs), hsInput = $('input', hs), panel = make('div', 'suggest'), note = make('p'), menu = make('div'), on = -1;
+  // The note is read out as it changes; only the choices are inside the list, as screen readers expect.
+  panel.hidden = true; note.setAttribute('role', 'status');
+  menu.id = 'suggest'; menu.setAttribute('role', 'listbox'); menu.setAttribute('aria-label', 'Suggestions');
+  panel.appendChild(note); panel.appendChild(menu); hs.appendChild(panel);
   hsInput.setAttribute('role', 'combobox'); hsInput.setAttribute('aria-autocomplete', 'list'); hsInput.setAttribute('aria-controls', 'suggest'); hsInput.setAttribute('aria-expanded', 'false');
   function openSearch(open) {
     if (open) {
@@ -205,8 +207,8 @@
     hsBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (open) { hsInput.focus(); suggest(); } else { showPanel(false); }
   }
-  function showPanel(yes) { panel.hidden = !yes; hsInput.setAttribute('aria-expanded', yes ? 'true' : 'false'); if (!yes) pick(-1); }
-  function option(href, cls) { var a = make('a', cls); a.href = href; a.setAttribute('role', 'option'); a.id = 'sg-' + panel.children.length; a.tabIndex = -1; a.setAttribute('aria-selected', 'false'); panel.appendChild(a); return a; }
+  function showPanel(yes) { panel.hidden = !yes; hsInput.setAttribute('aria-expanded', yes && menu.children.length ? 'true' : 'false'); if (!yes) pick(-1); }
+  function option(href, cls) { var a = make('a', cls); a.href = href; a.setAttribute('role', 'option'); a.id = 'sg-' + menu.children.length; a.tabIndex = -1; a.setAttribute('aria-selected', 'false'); menu.appendChild(a); return a; }
   function pick(i) {
     var opts = $$('[role="option"]', panel);
     on = opts.length ? (i + opts.length + 1) % (opts.length + 1) : -1;
@@ -217,13 +219,14 @@
   }
   function suggest() {
     var q = hsInput.value.trim();
-    panel.textContent = ''; on = -1; hsInput.removeAttribute('aria-activedescendant');
+    menu.textContent = ''; on = -1; hsInput.removeAttribute('aria-activedescendant');
     if (!q) {
+      hintInto(note, null);
       [['Soaps', 'shop.html?type=soap'], ['Candles', 'shop.html?type=candle'], ['Body butters, scrubs & baths', 'shop.html?type=care'], ['Gifts by price', 'gifts.html']].forEach(function (x) { option(ROOT + x[1], 'is-plain').textContent = x[0]; });
       showPanel(true); return;
     }
     var got = ask(q);
-    if (got.hint) { var note = make('p'); hintInto(note, got.hint); panel.appendChild(note); }
+    hintInto(note, got.hint || (got.n ? null : { text: 'Nothing matches “' + q + '”. Try a scent like lavender, rose or balsam.' }));
     ALL.filter(function (p) { return got.hits[p.id]; }).sort(function (a, b) { return (a.out || 0) - (b.out || 0) || got.hits[b.id] - got.hits[a.id]; }).slice(0, got.hint ? 4 : 5).forEach(function (p) {
       var a = option(ROOT + 'product/' + p.id + '.html'), img = make('img'), mid = make('span', '', p.n);
       img.src = thumb(p); img.alt = '';
@@ -231,7 +234,6 @@
       a.appendChild(img); a.appendChild(mid); a.appendChild(make('b', '', short(p.p)));
     });
     if (got.n) option(ROOT + 'shop.html?q=' + encodeURIComponent(q), 'is-plain').textContent = got.n === 1 ? 'See it in the shop' : 'See all ' + got.n + ' results';
-    else if (!got.hint) panel.appendChild(make('p', '', 'Nothing matches “' + q + '”. Try a scent like lavender, rose or balsam.'));
     showPanel(true);
   }
   hsInput.addEventListener('input', suggest);
@@ -488,6 +490,7 @@
     Object.keys(rows).forEach(function (id) { if (!items.some(function (i) { return i.id === id; })) { rows[id].remove(); delete rows[id]; } });
     $('[data-cart-empty]').hidden = n !== 0;
     $('[data-cart-full]').hidden = n === 0;
+    cartRoot.classList.remove('is-filling');
     setNum($('[data-subtotal]'), money(sub));
     setNum($('[data-shipping]'), money(shipping(n)));
     $('[data-shipping-rule]').textContent = n <= SIX ? 'Flat rate up to six products, ' + money(D.ship[1]) + ' above' : 'Flat rate above six products';
